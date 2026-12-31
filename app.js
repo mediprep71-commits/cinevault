@@ -1,5 +1,18 @@
 const STORAGE_VIDEOS_KEY = 'cinevault_videos_v1';
 const STORAGE_LIST_KEY = 'cinevault_mylist_v1';
+const STORAGE_SETTINGS_KEY = 'cinevault_settings_v1';
+const STORAGE_CATEGORIES_KEY = 'cinevault_categories_v1';
+
+const DEFAULT_SETTINGS = {
+  brandName: 'CINEVAULT',
+  heroEyebrow: 'FEATURED PREMIERE',
+  accentColor: '#e50914',
+  mobileColumns: 2,
+  desktopColumns: 5,
+  featuredVideoId: 'beyond-the-horizon'
+};
+
+const DEFAULT_CATEGORIES = ['Sci-Fi', 'Action', 'Drama', 'Documentary'];
 
 const DEFAULT_VIDEOS = [
   {
@@ -188,12 +201,46 @@ function getDriveThumbnailUrl(fileId) {
   return `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`;
 }
 
-function loadState() {
+async function loadState() {
+  let remoteCatalog = null;
+  const hasLocalVideos = Boolean(localStorage.getItem(STORAGE_VIDEOS_KEY));
+  const hasLocalSettings = Boolean(localStorage.getItem(STORAGE_SETTINGS_KEY));
+  const hasLocalCategories = Boolean(localStorage.getItem(STORAGE_CATEGORIES_KEY));
+
+  if (!hasLocalVideos || !hasLocalSettings || !hasLocalCategories) {
+    try {
+      const res = await fetch('catalog.json', { cache: 'no-store' });
+      if (res.ok) remoteCatalog = await res.json();
+    } catch {
+      // Fallback to built-in defaults
+    }
+  }
+
   try {
     const savedVideos = localStorage.getItem(STORAGE_VIDEOS_KEY);
-    state.videos = savedVideos ? JSON.parse(savedVideos) : [...DEFAULT_VIDEOS];
+    state.videos = savedVideos
+      ? JSON.parse(savedVideos)
+      : remoteCatalog?.videos || [...DEFAULT_VIDEOS];
   } catch {
     state.videos = [...DEFAULT_VIDEOS];
+  }
+
+  try {
+    const savedSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+    state.settings = savedSettings
+      ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) }
+      : { ...DEFAULT_SETTINGS, ...(remoteCatalog?.settings || {}) };
+  } catch {
+    state.settings = { ...DEFAULT_SETTINGS };
+  }
+
+  try {
+    const savedCats = localStorage.getItem(STORAGE_CATEGORIES_KEY);
+    state.categories = savedCats
+      ? JSON.parse(savedCats)
+      : remoteCatalog?.categories || [...DEFAULT_CATEGORIES];
+  } catch {
+    state.categories = [...DEFAULT_CATEGORIES];
   }
 
   try {
@@ -201,6 +248,71 @@ function loadState() {
     state.myList = savedList ? JSON.parse(savedList) : [];
   } catch {
     state.myList = [];
+  }
+
+  applySettings();
+  renderNavCategories();
+}
+
+function applySettings() {
+  const s = state.settings || DEFAULT_SETTINGS;
+  document.documentElement.style.setProperty('--accent-red', s.accentColor || '#e50914');
+  document.documentElement.style.setProperty('--accent-red-hover', s.accentColor || '#f41824');
+  document.documentElement.style.setProperty('--cols-mobile', String(s.mobileColumns || 2));
+  document.documentElement.style.setProperty('--cols-desktop', String(s.desktopColumns || 5));
+
+  document.querySelectorAll('.brand-mark').forEach((el) => {
+    el.textContent = s.brandName || 'CINEVAULT';
+  });
+  const eyebrowEl = document.getElementById('hero-eyebrow');
+  if (eyebrowEl) {
+    eyebrowEl.textContent = s.heroEyebrow || 'FEATURED PREMIERE';
+  }
+  document.title = `${s.brandName || 'CINEVAULT'} — Stream Your Google Drive Library`;
+}
+
+function renderNavCategories() {
+  const cats = ['All', ...(state.categories || DEFAULT_CATEGORIES), 'My List'];
+  const desktopNav = document.querySelector('.nav-links');
+  const mobileStrip = document.querySelector('.mobile-nav-strip');
+
+  if (desktopNav) {
+    desktopNav.innerHTML = '';
+    cats.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `nav-link${state.activeCategory === cat ? ' active' : ''}`;
+      btn.dataset.filter = cat;
+      btn.textContent = cat === 'All' ? 'Home' : cat === 'Documentary' ? 'Docs' : cat;
+      btn.addEventListener('click', () => setActiveCategory(cat));
+      desktopNav.appendChild(btn);
+    });
+  }
+
+  if (mobileStrip) {
+    mobileStrip.innerHTML = '';
+    cats.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mob-pill${state.activeCategory === cat ? ' active' : ''}`;
+      btn.dataset.filter = cat;
+      btn.textContent = cat === 'Documentary' ? 'Docs' : cat;
+      btn.addEventListener('click', () => setActiveCategory(cat));
+      mobileStrip.appendChild(btn);
+    });
+  }
+
+  const catSelect = document.getElementById('video-category-input');
+  if (catSelect) {
+    const current = catSelect.value;
+    catSelect.innerHTML = '';
+    (state.categories || DEFAULT_CATEGORIES).forEach((cat) => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      catSelect.appendChild(opt);
+    });
+    if (current) catSelect.value = current;
   }
 }
 
@@ -242,7 +354,13 @@ function toggleMyList(videoId) {
 }
 
 function getFeaturedVideo() {
-  return state.videos.find((v) => v.featured) || state.videos[0] || DEFAULT_VIDEOS[0];
+  const targetId = state.settings?.featuredVideoId;
+  return (
+    (targetId && state.videos.find((v) => v.id === targetId)) ||
+    state.videos.find((v) => v.featured) ||
+    state.videos[0] ||
+    DEFAULT_VIDEOS[0]
+  );
 }
 
 function renderHero() {
@@ -628,6 +746,8 @@ document.getElementById('reset-demo-btn').addEventListener('click', () => {
 });
 
 // Initialize
-loadState();
-renderHero();
-renderCatalog();
+(async function init() {
+  await loadState();
+  renderHero();
+  renderCatalog();
+})();

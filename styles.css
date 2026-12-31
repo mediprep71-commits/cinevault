@@ -16,6 +16,8 @@
   --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.55);
   --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   --container-max: 1440px;
+  --cols-mobile: 2;
+  --cols-desktop: 5;
 }
 
 *,
@@ -197,6 +199,32 @@ button {
 .btn-add-video:hover {
   background: var(--accent-red-hover);
   transform: translateY(-1px);
+}
+
+.btn-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.btn-admin-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.btn-admin-link:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--border-strong);
 }
 
 /* Mobile category strip */
@@ -427,7 +455,7 @@ button {
  */
 .video-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols-mobile, 2), minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -447,7 +475,7 @@ button {
 
 @media (min-width: 1360px) {
   .video-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--cols-desktop, 5), minmax(0, 1fr));
     gap: 18px;
   }
 }
@@ -1002,8 +1030,13 @@ button {
     font-size: 0.78rem;
   }
 
-  .btn-add-video span {
+  .btn-add-video span,
+  .btn-admin-link span {
     display: none;
+  }
+
+  .btn-admin-link {
+    padding: 7px 9px;
   }
 
   .hero {

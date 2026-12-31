@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — CINEVAULT</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0c10'/><path d='M10 7v18l15-9-15-9z' fill='%23e50914'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <div class="admin-brand-group">
+        <span class="brand-mark" id="admin-brand-mark">CINEVAULT</span>
+        <span class="admin-badge">ADMIN CONTROL</span>
+      </div>
+      <div class="admin-top-actions">
+        <button type="button" class="btn-outline" id="download-catalog-btn">
+          Download catalog.json
+        </button>
+        <a href="index.html" class="btn-primary" id="view-site-link">
+          View Live Site ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <!-- Stats Overview -->
+    <section class="stats-grid" aria-label="Library Overview">
+      <div class="stat-card">
+        <span class="stat-label">Total Videos</span>
+        <strong class="stat-value" id="stat-total-videos">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Google Drive Linked</span>
+        <strong class="stat-value" id="stat-drive-videos">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Categories</span>
+        <strong class="stat-value" id="stat-categories">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Hero Featured</span>
+        <strong class="stat-value stat-value-sm" id="stat-featured-title">—</strong>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="admin-tabs" aria-label="Admin Sections">
+      <button type="button" class="tab-btn active" data-tab="videos">Videos &amp; Drive Links</button>
+      <button type="button" class="tab-btn" data-tab="site">Site &amp; Layout</button>
+      <button type="button" class="tab-btn" data-tab="categories">Categories</button>
+      <button type="button" class="tab-btn" data-tab="publish">Publish &amp; Backup</button>
+    </nav>
+
+    <!-- TAB 1: VIDEOS -->
+    <section class="tab-panel active" id="tab-videos">
+      <div class="admin-split">
+        <!-- Video Editor Form -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 id="editor-heading">Add New Video</h2>
+            <button type="button" class="btn-text hidden" id="cancel-edit-btn">Cancel Edit</button>
+          </div>
+
+          <form id="admin-video-form" class="admin-form">
+            <input type="hidden" id="edit-video-id" />
+
+            <div class="form-group">
+              <label for="v-source-type">Video Source</label>
+              <select id="v-source-type">
+                <option value="drive">Google Drive Link / File ID</option>
+                <option value="mp4">Direct MP4 / WebM URL</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="drive-input-group">
+              <label for="v-drive-url">Google Drive Share Link or File ID *</label>
+              <input type="text" id="v-drive-url" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" />
+              <span class="field-hint" id="v-drive-status">Set Drive sharing to "Anyone with the link → Viewer"</span>
+            </div>
+
+            <div class="form-group hidden" id="mp4-input-group">
+              <label for="v-mp4-url">Direct Video URL (.mp4 / .webm) *</label>
+              <input type="url" id="v-mp4-url" placeholder="https://example.com/video.mp4" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="v-title">Title *</label>
+                <input type="text" id="v-title" placeholder="Movie or Episode Title" required />
+              </div>
+              <div class="form-group">
+                <label for="v-category">Category *</label>
+                <select id="v-category" required></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="v-year">Year</label>
+                <input type="text" id="v-year" value="2026" maxlength="4" />
+              </div>
+              <div class="form-group">
+                <label for="v-duration">Duration</label>
+                <input type="text" id="v-duration" value="1h 45m" placeholder="e.g. 1h 45m" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="v-thumb">Thumbnail URL (optional for Drive)</label>
+              <input type="text" id="v-thumb" placeholder="Auto-fetched from Drive if left blank" />
+            </div>
+
+            <div class="form-group">
+              <label for="v-desc">Description</label>
+              <textarea id="v-desc" rows="3" placeholder="Short synopsis..."></textarea>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="v-featured" />
+              <span>Set as Hero Featured video on homepage</span>
+            </label>
+
+            <button type="submit" class="btn-primary full-width" id="save-video-btn">Save Video</button>
+          </form>
+        </div>
+
+        <!-- Video Catalog List -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Video Library</h2>
+            <input type="search" id="admin-search" class="inline-search" placeholder="Filter library..." />
+          </div>
+          <div class="video-admin-list" id="video-admin-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SITE & LAYOUT -->
+    <section class="tab-panel" id="tab-site">
+      <div class="panel-card max-w-680">
+        <div class="panel-header">
+          <h2>Site Branding &amp; Responsive Layout</h2>
+        </div>
+        <form id="site-settings-form" class="admin-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="s-brand-name">Website Name / Logo Text</label>
+              <input type="text" id="s-brand-name" required />
+            </div>
+            <div class="form-group">
+              <label for="s-hero-eyebrow">Hero Badge Text</label>
+              <input type="text" id="s-hero-eyebrow" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="s-accent-color">Brand Accent Color</label>
+              <div class="color-row">
+                <input type="color" id="s-accent-color" value="#e50914" />
+                <button type="button" class="swatch" data-color="#e50914" style="background:#e50914" title="Cinema Red"></button>
+                <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="Amber Gold"></button>
+                <button type="button" class="swatch" data-color="#10b981" style="background:#10b981" title="Emerald"></button>
+                <button type="button" class="swatch" data-color="#3b82f6" style="background:#3b82f6" title="Electric Blue"></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="s-featured-video">Hero Featured Video</label>
+              <select id="s-featured-video"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="s-mobile-cols">Mobile Videos Per Row</label>
+              <select id="s-mobile-cols">
+                <option value="1">1 video per row</option>
+                <option value="2">2 videos per row (Default)</option>
+                <option value="3">3 videos per row</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="s-desktop-cols">Wide Desktop Videos Per Row</label>
+              <select id="s-desktop-cols">
+                <option value="4">4 videos per row</option>
+                <option value="5">5 videos per row (Default)</option>
+                <option value="6">6 videos per row</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions-left">
+            <button type="submit" class="btn-primary">Save Site Settings</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORIES -->
+    <section class="tab-panel" id="tab-categories">
+      <div class="panel-card max-w-680">
+        <div class="panel-header">
+          <h2>Manage Categories</h2>
+        </div>
+        <form id="add-category-form" class="category-add-row">
+          <input type="text" id="new-category-input" placeholder="New category name (e.g. Comedy, Anime, Horror)" required />
+          <button type="submit" class="btn-primary">Add Category</button>
+        </form>
+        <div class="category-pills-admin" id="category-admin-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PUBLISH & BACKUP -->
+    <section class="tab-panel" id="tab-publish">
+      <div class="panel-card max-w-680">
+        <div class="panel-header">
+          <h2>Publish to GitHub Pages &amp; Backups</h2>
+        </div>
+        <p class="publish-note">
+          Changes you make in this dashboard apply <strong>immediately</strong> in your browser.
+          To publish your updated catalog and site settings to <strong>all public visitors</strong> on GitHub Pages,
+          download <code>catalog.json</code> and replace the <code>catalog.json</code> file in your GitHub repository.
+        </p>
+        <div class="publish-actions">
+          <button type="button" class="btn-primary" id="publish-download-btn">Download catalog.json</button>
+          <label class="btn-outline file-upload-btn">
+            Import catalog.json
+            <input type="file" id="import-catalog-input" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="btn-danger" id="admin-reset-btn">Reset to Default Catalog</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

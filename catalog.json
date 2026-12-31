@@ -1,0 +1,115 @@
+{
+  "settings": {
+    "brandName": "CINEVAULT",
+    "heroEyebrow": "FEATURED PREMIERE",
+    "accentColor": "#e50914",
+    "mobileColumns": 2,
+    "desktopColumns": 5,
+    "featuredVideoId": "beyond-the-horizon"
+  },
+  "categories": [
+    "Sci-Fi",
+    "Action",
+    "Drama",
+    "Documentary"
+  ],
+  "videos": [
+    {
+      "id": "beyond-the-horizon",
+      "title": "Beyond the Horizon",
+      "category": "Sci-Fi",
+      "year": "2026",
+      "duration": "2h 14m",
+      "thumbnail": "assets/hero-horizon.jpg",
+      "description": "Stranded on the rim of a distant megacity world, an orbital engineer uncovers a signal buried beneath the storm clouds that could rewrite human history.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+      "featured": true,
+      "isDemo": true
+    },
+    {
+      "id": "neon-rain-protocol",
+      "title": "Neon Rain Protocol",
+      "category": "Action",
+      "year": "2026",
+      "duration": "1h 52m",
+      "thumbnail": "assets/thumb-neon-noir.jpg",
+      "description": "In a rain-soaked cybernetic metropolis, a disgraced investigator races against a syndicate erasing memories from the city grid.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "isDemo": true
+    },
+    {
+      "id": "apex-midnight-drift",
+      "title": "Apex: Midnight Drift",
+      "category": "Action",
+      "year": "2025",
+      "duration": "1h 46m",
+      "thumbnail": "assets/thumb-apex-drift.jpg",
+      "description": "Underground mountain racers risk everything on wet alpine switchbacks when a rival crew raises the stakes to a winner-take-all run.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "isDemo": true
+    },
+    {
+      "id": "saturn-orbital-run",
+      "title": "Saturn Orbital Run",
+      "category": "Sci-Fi",
+      "year": "2026",
+      "duration": "2h 05m",
+      "thumbnail": "assets/thumb-saturn-run.jpg",
+      "description": "A deep-space courier vessel must slingshot through Saturn’s outer rings to deliver life-saving cryo-cores before oxygen runs out.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+      "isDemo": true
+    },
+    {
+      "id": "last-ascent",
+      "title": "The Last Ascent",
+      "category": "Drama",
+      "year": "2025",
+      "duration": "2h 11m",
+      "thumbnail": "assets/thumb-summit.jpg",
+      "description": "Two estranged brothers reunite for one final winter expedition across an unclimbed Himalayan ridge.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      "isDemo": true
+    },
+    {
+      "id": "deep-blue-giants",
+      "title": "Giants of the Deep",
+      "category": "Documentary",
+      "year": "2026",
+      "duration": "1h 28m",
+      "thumbnail": "assets/thumb-deep-blue.jpg",
+      "description": "An intimate 4K oceanography expedition following humpback whale pods across 6,000 miles of open Pacific migration routes.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "isDemo": true
+    },
+    {
+      "id": "shadow-district",
+      "title": "Shadow District",
+      "category": "Drama",
+      "year": "2024",
+      "duration": "1h 58m",
+      "thumbnail": "assets/thumb-neon-noir.jpg",
+      "description": "A jazz saxophonist and a night-shift detective cross paths during a citywide blackout that exposes decades of secrets.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+      "isDemo": true
+    },
+    {
+      "id": "titan-horizon",
+      "title": "Titan Horizon",
+      "category": "Sci-Fi",
+      "year": "2025",
+      "duration": "1h 49m",
+      "thumbnail": "assets/thumb-saturn-run.jpg",
+      "description": "When contact with Titan Station goes dark, a lone telemetry pilot launches an unsanctioned rescue mission.",
+      "sourceType": "mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+      "isDemo": true
+    }
+  ]
+}
