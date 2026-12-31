@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEVAULT — Stream Your Google Drive Library</title>
+  <meta name="description" content="A responsive Netflix-style streaming website powered by Google Drive video links with instant in-site playback." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0c10'/><path d='M10 7v18l15-9-15-9z' fill='%23e50914'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <a href="#top" class="brand" id="brand-logo" aria-label="CineVault Home">
+          <span class="brand-mark">CINEVAULT</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <button type="button" class="nav-link active" data-filter="All">Home</button>
+          <button type="button" class="nav-link" data-filter="Sci-Fi">Sci-Fi</button>
+          <button type="button" class="nav-link" data-filter="Action">Action</button>
+          <button type="button" class="nav-link" data-filter="Drama">Drama</button>
+          <button type="button" class="nav-link" data-filter="Documentary">Docs</button>
+          <button type="button" class="nav-link" data-filter="My List">My List</button>
+        </nav>
+      </div>
+
+      <div class="navbar-right">
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search titles, genres..."
+            aria-label="Search videos"
+            autocomplete="off"
+          />
+        </div>
+        <button type="button" class="btn-add-video" id="open-add-modal-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>Add Drive Video</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Category Pills -->
+    <div class="mobile-nav-strip" aria-label="Mobile Categories">
+      <button type="button" class="mob-pill active" data-filter="All">All</button>
+      <button type="button" class="mob-pill" data-filter="Sci-Fi">Sci-Fi</button>
+      <button type="button" class="mob-pill" data-filter="Action">Action</button>
+      <button type="button" class="mob-pill" data-filter="Drama">Drama</button>
+      <button type="button" class="mob-pill" data-filter="Documentary">Docs</button>
+      <button type="button" class="mob-pill" data-filter="My List">My List</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Featured Section -->
+    <section class="hero" id="hero-section" aria-label="Featured Video">
+      <div class="hero-backdrop">
+        <img id="hero-img" src="assets/hero-horizon.jpg" alt="Featured movie backdrop" />
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow" id="hero-eyebrow">FEATURED PREMIERE</div>
+        <h1 class="hero-title" id="hero-title">BEYOND THE HORIZON</h1>
+        <div class="hero-meta" id="hero-meta">
+          <span class="meta-badge">HD</span>
+          <span>2026</span>
+          <span>•</span>
+          <span>Sci-Fi</span>
+          <span>•</span>
+          <span>2h 14m</span>
+        </div>
+        <p class="hero-desc" id="hero-desc">
+          Stranded on the rim of a distant megacity world, an orbital engineer uncovers a signal buried beneath the storm clouds that could rewrite human history.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-play" id="hero-play-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Play Now</span>
+          </button>
+          <button type="button" class="btn-secondary" id="hero-list-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>My List</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Container -->
+    <div class="catalog-container" id="catalog-container" aria-live="polite">
+      <!-- Category rows with 2-up mobile grid rendered dynamically by app.js -->
+    </div>
+
+    <!-- Empty State -->
+    <section class="empty-state hidden" id="empty-state">
+      <h2>No videos matched your filter</h2>
+      <p>Try clearing your search or add a new Google Drive video link to your library.</p>
+      <button type="button" class="btn-play" id="empty-reset-btn">Show All Videos</button>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark">CINEVAULT</span>
+        <p>Personal streaming portal powered by Google Drive links. Videos play directly inside the theater player.</p>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn-ghost" id="export-json-btn">Export Catalog JSON</button>
+        <button type="button" class="btn-ghost" id="reset-demo-btn">Reset Demo Library</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- In-Site Video Player Modal -->
+  <div class="modal-overlay hidden" id="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="player-dialog">
+      <div class="player-topbar">
+        <div class="player-title-wrap">
+          <span class="player-source-tag" id="player-source-tag">Google Drive Stream</span>
+          <h2 id="player-title">Video Title</h2>
+        </div>
+        <div class="player-topbar-actions">
+          <a id="player-drive-fallback" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost-sm">
+            Open in Drive
+          </a>
+          <button type="button" class="modal-close-btn" id="close-player-btn" aria-label="Close video player">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="player-stage" id="player-stage">
+        <!-- Iframe or HTML5 video injected dynamically -->
+      </div>
+
+      <div class="player-details">
+        <div class="player-info-col">
+          <div class="player-meta-row" id="player-meta-row"></div>
+          <p class="player-desc" id="player-desc"></p>
+          <p class="player-drive-hint">
+            Tip: If a Google Drive video shows a permission screen, set the file's sharing in Google Drive to
+            <strong>Anyone with the link → Viewer</strong>.
+          </p>
+        </div>
+        <div class="player-actions-col">
+          <button type="button" class="btn-secondary" id="player-list-btn">+ My List</button>
+          <button type="button" class="btn-danger-outline hidden" id="player-delete-btn">Remove</button>
+        </div>
+      </div>
+
+      <div class="player-up-next">
+        <h3>More to Watch</h3>
+        <div class="up-next-grid" id="up-next-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Google Drive Video Modal -->
+  <div class="modal-overlay hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="form-dialog">
+      <div class="form-header">
+        <h2 id="add-modal-title">Link a Google Drive Video</h2>
+        <button type="button" class="modal-close-btn" id="close-add-modal-btn" aria-label="Close add video dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="add-video-form" class="add-form">
+        <div class="drive-guide-box">
+          <strong>How to link from Google Drive:</strong>
+          <ol>
+            <li>Upload your MP4/MKV/MOV video to Google Drive.</li>
+            <li>Right-click → <strong>Share</strong> → change General Access to <strong>Anyone with the link</strong>.</li>
+            <li>Paste the link (or File ID) below — it will play right inside this site.</li>
+          </ol>
+        </div>
+
+        <div class="form-group">
+          <label for="drive-url-input">Google Drive Share Link or File ID *</label>
+          <input
+            type="text"
+            id="drive-url-input"
+            placeholder="https://drive.google.com/file/d/1AbCDefGhIJkLmNoPqRsTuVwXyZ/view?usp=sharing"
+            required
+          />
+          <span class="field-hint" id="drive-parse-status">Accepts /file/d/.../view, ?id=..., or raw File ID</span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="video-title-input">Title *</label>
+            <input type="text" id="video-title-input" placeholder="e.g. Midnight Express" required />
+          </div>
+          <div class="form-group">
+            <label for="video-category-input">Category *</label>
+            <select id="video-category-input" required>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Action">Action</option>
+              <option value="Drama">Drama</option>
+              <option value="Documentary">Documentary</option>
+              <option value="Comedy">Comedy</option>
+              <option value="Anime">Anime</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="video-year-input">Year</label>
+            <input type="text" id="video-year-input" value="2026" maxlength="4" />
+          </div>
+          <div class="form-group">
+            <label for="video-duration-input">Duration</label>
+            <input type="text" id="video-duration-input" placeholder="e.g. 1h 48m" value="1h 45m" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="video-thumb-input">Custom Thumbnail URL (optional)</label>
+          <input
+            type="url"
+            id="video-thumb-input"
+            placeholder="Leave blank to auto-fetch thumbnail from Google Drive"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="video-desc-input">Description</label>
+          <textarea id="video-desc-input" rows="3" placeholder="Short synopsis of the video..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" id="cancel-add-btn">Cancel</button>
+          <button type="submit" class="btn-play">Add to Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
