@@ -11,6 +11,36 @@
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
+  <!-- Admin Login Gate -->
+  <div class="login-gate" id="admin-login-gate">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-mark">CINEVAULT</span>
+        <span class="admin-badge">ADMIN LOGIN</span>
+      </div>
+      <h1>Sign in to Admin Control</h1>
+      <p class="login-sub">Enter your Admin User ID and Password to manage videos, categories, and site settings.</p>
+
+      <form id="admin-login-form" class="admin-form">
+        <div class="form-group">
+          <label for="login-user-id">User ID</label>
+          <input type="text" id="login-user-id" placeholder="Enter User ID" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter Password" autocomplete="current-password" required />
+        </div>
+        <p class="login-error hidden" id="login-error"></p>
+        <button type="submit" class="btn-primary full-width">Unlock Admin Dashboard</button>
+      </form>
+
+      <div class="login-footer">
+        <a href="index.html" class="btn-text">← Back to Live Site</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-shell" class="hidden">
   <header class="admin-topbar">
     <div class="admin-topbar-inner">
       <div class="admin-brand-group">
@@ -24,6 +54,9 @@
         <a href="index.html" class="btn-primary" id="view-site-link">
           View Live Site ↗
         </a>
+        <button type="button" class="btn-outline" id="admin-logout-btn">
+          Sign Out
+        </button>
       </div>
     </div>
   </header>
@@ -55,6 +88,7 @@
       <button type="button" class="tab-btn" data-tab="site">Site &amp; Layout</button>
       <button type="button" class="tab-btn" data-tab="categories">Categories</button>
       <button type="button" class="tab-btn" data-tab="publish">Publish &amp; Backup</button>
+      <button type="button" class="tab-btn" data-tab="security">Security</button>
     </nav>
 
     <!-- TAB 1: VIDEOS -->
@@ -237,7 +271,41 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: SECURITY -->
+    <section class="tab-panel" id="tab-security">
+      <div class="panel-card max-w-680">
+        <div class="panel-header">
+          <h2>Admin Credentials</h2>
+        </div>
+        <p class="publish-note">
+          Update your Admin User ID and Password. Credentials are stored locally as a <strong>SHA-256 hash</strong>
+          (never in plain text). To reset back to the default credentials, click Reset Credentials.
+        </p>
+        <form id="security-form" class="admin-form">
+          <div class="form-group">
+            <label for="sec-current-password">Current Password *</label>
+            <input type="password" id="sec-current-password" placeholder="Enter current password" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="sec-new-userid">New User ID *</label>
+              <input type="text" id="sec-new-userid" placeholder="e.g. myadmin" minlength="3" required />
+            </div>
+            <div class="form-group">
+              <label for="sec-new-password">New Password *</label>
+              <input type="password" id="sec-new-password" placeholder="Minimum 6 characters" minlength="6" required />
+            </div>
+          </div>
+          <div class="publish-actions">
+            <button type="submit" class="btn-primary">Update Credentials</button>
+            <button type="button" class="btn-outline" id="sec-reset-creds-btn">Reset to Default Credentials</button>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
+  </div>
 
   <div class="toast hidden" id="admin-toast" role="status" aria-live="polite"></div>
 

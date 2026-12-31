@@ -1,6 +1,11 @@
 const STORAGE_VIDEOS_KEY = 'cinevault_videos_v1';
 const STORAGE_SETTINGS_KEY = 'cinevault_settings_v1';
 const STORAGE_CATEGORIES_KEY = 'cinevault_categories_v1';
+const AUTH_HASH_KEY = 'cinevault_admin_auth_hash_v1';
+const AUTH_USER_KEY = 'cinevault_admin_user_v1';
+const SESSION_AUTH_KEY = 'cinevault_admin_session_v1';
+// SHA-256 of default credentials ("admin:CineVault@2026")
+const DEFAULT_AUTH_HASH = 'c410253ae5dfdfa666f2250b12fb597ad9bde5687db893bf72119547cab2c82f';
 
 const DEFAULT_SETTINGS = {
   brandName: 'CINEVAULT',
@@ -483,8 +488,98 @@ document.getElementById('admin-reset-btn').addEventListener('click', async () =>
   showToast('Restored default catalog & settings');
 });
 
+// =========================================
+// AUTHENTICATION & SECURITY (SHA-256)
+// =========================================
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function getActiveAuthHash() {
+  return localStorage.getItem(AUTH_HASH_KEY) || DEFAULT_AUTH_HASH;
+}
+
+function getActiveUserId() {
+  return localStorage.getItem(AUTH_USER_KEY) || 'admin';
+}
+
+function unlockDashboard() {
+  document.getElementById('admin-login-gate').classList.add('hidden');
+  document.getElementById('admin-shell').classList.remove('hidden');
+  document.getElementById('login-error').classList.add('hidden');
+}
+
+function lockDashboard() {
+  sessionStorage.removeItem(SESSION_AUTH_KEY);
+  document.getElementById('admin-shell').classList.add('hidden');
+  document.getElementById('admin-login-gate').classList.remove('hidden');
+  document.getElementById('admin-login-form').reset();
+}
+
+document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const userId = document.getElementById('login-user-id').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errorEl = document.getElementById('login-error');
+
+  const candidateHash = await sha256Hex(`${userId}:${password}`);
+  const expectedHash = getActiveAuthHash();
+
+  if (candidateHash === expectedHash) {
+    sessionStorage.setItem(SESSION_AUTH_KEY, expectedHash);
+    unlockDashboard();
+    await loadAdminData();
+    renderAll();
+  } else {
+    errorEl.textContent = 'Invalid User ID or Password.';
+    errorEl.classList.remove('hidden');
+  }
+});
+
+document.getElementById('admin-logout-btn').addEventListener('click', () => {
+  lockDashboard();
+  showToast('Signed out');
+});
+
+document.getElementById('security-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const currentPassword = document.getElementById('sec-current-password').value;
+  const newUserId = document.getElementById('sec-new-userid').value.trim();
+  const newPassword = document.getElementById('sec-new-password').value;
+
+  const currentUserId = getActiveUserId();
+  const currentHash = await sha256Hex(`${currentUserId}:${currentPassword}`);
+
+  if (currentHash !== getActiveAuthHash()) {
+    showToast('Current password is incorrect');
+    return;
+  }
+
+  const newHash = await sha256Hex(`${newUserId}:${newPassword}`);
+  localStorage.setItem(AUTH_USER_KEY, newUserId);
+  localStorage.setItem(AUTH_HASH_KEY, newHash);
+  sessionStorage.setItem(SESSION_AUTH_KEY, newHash);
+  document.getElementById('security-form').reset();
+  showToast(`Credentials updated for "${newUserId}"`);
+});
+
+document.getElementById('sec-reset-creds-btn').addEventListener('click', () => {
+  localStorage.removeItem(AUTH_USER_KEY);
+  localStorage.removeItem(AUTH_HASH_KEY);
+  sessionStorage.setItem(SESSION_AUTH_KEY, DEFAULT_AUTH_HASH);
+  showToast('Reset to default User ID & Password');
+});
+
 // Initialize
 (async function initAdmin() {
-  await loadAdminData();
-  renderAll();
+  const sessionHash = sessionStorage.getItem(SESSION_AUTH_KEY);
+  if (sessionHash && sessionHash === getActiveAuthHash()) {
+    unlockDashboard();
+    await loadAdminData();
+    renderAll();
+  }
 })();
